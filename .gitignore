@@ -1,0 +1,30 @@
+# Environments and Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Project specific gitignored directories (Plan Section 6)
+input/
+output/
+/output_via_PDL_API/
+/Previous PDL output (backup)/
+.auth/
+logs/
+.run_state.json
+tests/fixtures/private/
+
+# Tool and cache artifacts
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+/candidates.xlsx
+/profiles.xlsx
+/tests/fixtures/live/
+.env

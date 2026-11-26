@@ -1,0 +1,36 @@
+# LinkedIn Profile Extractor Configuration
+
+input_file = "profiles.xlsx"
+output_dir = "output"
+
+# Important fields expected in profile extraction
+important_fields = [
+    "name",
+    "headline",
+    "location",
+    "about",
+    "experience",
+    "education",
+    "skills",
+]
+
+# Polite pacing: random delay between profiles (in seconds)
+delay_seconds_min = 1.0
+delay_seconds_max = 2.0
+
+# PDL request timeout in seconds
+page_timeout_seconds = 30.0
+
+# Maximum profiles to process in a single run (0 for all rows)
+max_profiles = 0
+
+# PDL requests share one API key and rate limit across workers.
+workers = 1
+
+# Stale file pruning: when true, removes JSON files not present in current input workbook.
+# Destructive cleanup is disabled by default to prevent accidental data loss.
+prune_stale = false
+
+# Logging level: DEBUG, INFO, WARNING, ERROR
+log_level = "INFO"
+
