@@ -1,12 +1,4 @@
-from bs4 import BeautifulSoup
-from unittest.mock import MagicMock
-
-from profile_extractor.fetcher.playwright_fetcher import (
-    _WAIT_FOR_MEANINGFUL_ABOUT_JS,
-    _compose_captured_profile_html,
-    PlaywrightFetcher,
-)
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from tests.html_snapshots import _compose_captured_profile_html
 from profile_extractor.models import OtherSection, Status
 from profile_extractor.parser import (
     _merge_complementary_texts,
@@ -316,54 +308,3 @@ def test_about_legacy_structure_capture_and_parsing() -> None:
         important_fields=["name"],
     )
     assert doc_ds.profile.about == "Building high scale distributed platforms for 20 years."
-
-
-def test_about_wait_for_function_js_structure() -> None:
-    """_WAIT_FOR_MEANINGFUL_ABOUT_JS is syntactically valid and contains expected checks."""
-    assert "sduiAbout" in _WAIT_FOR_MEANINGFUL_ABOUT_JS
-    assert "legacyAbout" in _WAIT_FOR_MEANINGFUL_ABOUT_JS
-    assert "#about" in _WAIT_FOR_MEANINGFUL_ABOUT_JS
-    assert "terminalPage" in _WAIT_FOR_MEANINGFUL_ABOUT_JS
-
-
-def test_about_never_appearing_timeout_graceful_continuation() -> None:
-    """If About never appears within 15s, extraction continues without failure."""
-    mock_page = MagicMock()
-    # First wait (profile shell ready) succeeds
-    # Second wait (About section) raises PlaywrightTimeoutError
-    mock_page.wait_for_function.side_effect = [
-        None,  # profile shell ready
-        PlaywrightTimeoutError("Timeout 15000ms exceeded waiting for About section"),
-    ]
-    mock_page.url = "https://www.linkedin.com/in/sujeet-patel/"
-    mock_page.content.return_value = """
-    <html>
-      <body>
-        <main>
-          <section id="top-card">
-            <h1>Sujeet Patel</h1>
-            <p>Engineer</p>
-          </section>
-        </main>
-      </body>
-    </html>
-    """
-    mock_page.evaluate.return_value = {"count": 1, "totalTextLength": 40}
-
-    # Verify that the timeout in About wait is caught cleanly and does not raise
-    try:
-        mock_page.wait_for_function(_WAIT_FOR_MEANINGFUL_ABOUT_JS, timeout=15000)
-    except PlaywrightTimeoutError:
-        pass  # Expected graceful continuation
-
-
-def test_delayed_about_appearance_stops_waiting_immediately() -> None:
-    """When About appears after a short delay, wait_for_function succeeds and stops immediately."""
-    mock_page = MagicMock()
-    mock_page.wait_for_function.return_value = True
-
-    # Calling wait_for_function with _WAIT_FOR_MEANINGFUL_ABOUT_JS succeeds immediately
-    result = mock_page.wait_for_function(_WAIT_FOR_MEANINGFUL_ABOUT_JS, timeout=15000)
-    assert result is True
-    assert mock_page.wait_for_function.call_count == 1
-

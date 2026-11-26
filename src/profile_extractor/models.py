@@ -12,7 +12,7 @@ Module Communications:
    - `profile_extractor.parser`: Instantiates `ProfileDocument`, `Profile`, `Meta`,
      `ExperienceItem`, `EducationItem`, `CertificationItem`, `ProjectItem`, `LanguageItem`, `OtherSection`.
    - `profile_extractor.fetcher.detection`: Returns `(Status, Reason | None)`.
-   - `profile_extractor.fetcher.playwright_fetcher`: Returns `FetchResult`.
+   - `profile_extractor.fetcher.pdl_fetcher`: Returns `FetchResult`.
    - `profile_extractor.orchestrator`: Tracks `RunSummary`, `UnreachableRecord`, `Status`, `Reason`.
    - `profile_extractor.writer`: Serializes `ProfileDocument` to JSON and `UnreachableRecord` to Excel.
 """

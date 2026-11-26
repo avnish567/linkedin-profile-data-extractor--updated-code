@@ -1,26 +1,4 @@
-"""Fetcher package: protocols, implementations, detection, and login helper.
-
-Module Architecture & Inter-Module Communication:
-==================================================
-This subpackage defines the fetching abstraction layer for retrieving HTML content
-from LinkedIn. It decouples the pipeline orchestration from the specific browser
-automation technology through structural typing (`Fetcher` protocol).
-
-Package Communications:
------------------------
-1. Consumed By:
-   - `profile_extractor.cli`: Instantiates `PlaywrightFetcher` or `FakeFetcher`.
-   - `profile_extractor.orchestrator`: Uses the `Fetcher` interface to fetch profiles
-     and close browser sessions.
-   - Unit test suites: `tests/test_walking_skeleton.py`, `tests/test_contracts.py`.
-
-2. Contained Implementations:
-   - `Fetcher`: Structural protocol defining `fetch(url)` and `close()`.
-   - `PlaywrightFetcher`: Production Chromium fetcher with session management and scrolling.
-   - `FakeFetcher`: Configurable mock fetcher for isolated, zero-network unit tests.
-   - `detection`: Outcome classification (Status and Reason heuristics).
-   - `login`: Interactive manual login helper and cookie health checker.
-"""
+"""Fetcher protocol, offline test fetcher, and compatibility helpers."""
 
 from collections.abc import Mapping
 from typing import Protocol
@@ -32,7 +10,6 @@ from profile_extractor.fetcher.login import (
     is_session_expired,
     run_interactive_login,
 )
-from profile_extractor.fetcher.playwright_fetcher import PlaywrightFetcher
 from profile_extractor.models import FetchResult, Reason, Status
 from profile_extractor.urls import extract_slug
 
@@ -96,7 +73,6 @@ __all__ = [
     "FakeFetcher",
     "FetchResult",
     "Fetcher",
-    "PlaywrightFetcher",
     "detect_outcome",
     "ensure_worker_logins",
     "get_worker_auth_path",

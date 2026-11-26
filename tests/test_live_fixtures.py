@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
-from profile_extractor.fetcher.playwright_fetcher import _compose_captured_profile_html
+from tests.html_snapshots import _compose_captured_profile_html
 from profile_extractor.models import ProfileDocument, Status
 from profile_extractor.parser import (
     parse_profile,

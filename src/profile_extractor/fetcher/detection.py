@@ -9,9 +9,6 @@ Status (OK, UNREACHABLE) and Reason (BLOCKED, NOT_FOUND, NOT_VISIBLE, OK).
 Module Communications:
 ----------------------
 1. Upstream Callers:
-   - `profile_extractor.fetcher.playwright_fetcher`:
-     * Calls `detect_outcome(status_code, final_url, html)` immediately after each
-       page navigation to determine whether content is viewable or blocked.
    - Unit tests in `tests/test_detection.py`.
 
 2. Downstream Dependencies:

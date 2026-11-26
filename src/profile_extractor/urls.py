@@ -12,7 +12,7 @@ Module Communications:
    - `profile_extractor.reader`: Validates and normalizes candidate links in spreadsheets.
    - `profile_extractor.orchestrator`: Extracts slugs and formats canonical LinkedIn URLs.
    - `profile_extractor.writer`: Calls `sanitize_slug()` to format JSON output filenames.
-   - `profile_extractor.fetcher.playwright_fetcher`: Calls `extract_slug()` for logging.
+   - `profile_extractor.fetcher.pdl_fetcher`: Calls `extract_slug()` for profile metadata.
    - Unit tests in `tests/test_urls_and_reader.py`.
 
 2. Downstream Dependencies:

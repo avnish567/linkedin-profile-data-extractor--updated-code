@@ -10,6 +10,7 @@ __pycache__/
 input/
 output/
 /output_via_PDL_API/
+/output-pdl-*/
 /Previous PDL output (backup)/
 .auth/
 logs/

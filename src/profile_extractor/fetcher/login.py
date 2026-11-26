@@ -15,9 +15,6 @@ Module Communications:
        or when an active session has expired.
    - `profile_extractor.gui`:
      * Calls `run_interactive_login()` via subprocess when "LinkedIn Login" button is clicked.
-   - `profile_extractor.fetcher.playwright_fetcher`:
-     * Calls `run_interactive_login()` as an in-flight recovery mechanism if an authwall
-       is encountered mid-scrape.
 
 2. Downstream Dependencies:
    - Playwright: Launches Chromium in headed mode (`headless=False`) with human-like viewport.

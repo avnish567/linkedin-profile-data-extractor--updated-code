@@ -10,7 +10,7 @@ Module Communications:
 ----------------------
 1. Upstream Callers:
    - `profile_extractor.cli`: Calls `setup_logging(level=config.log_level)` during startup.
-   - All modules (`orchestrator.py`, `playwright_fetcher.py`, `reader.py`, `writer.py`):
+   - All modules (`orchestrator.py`, `pdl_fetcher.py`, `reader.py`, `writer.py`):
      Call `get_logger()` to obtain the configured singleton logger instance.
 
 2. Downstream Dependencies:

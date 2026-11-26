@@ -17,8 +17,8 @@ Module Communications:
 2. Downstream Modules Called:
    - `profile_extractor.reader`:
      * Calls `read_profile_urls(config.input_file)` to parse candidate spreadsheet links.
-   - `profile_extractor.fetcher` (`PlaywrightFetcher` or `FakeFetcher`):
-     * Calls `fetcher.fetch(url)` to retrieve profile and sub-page HTML over authenticated Chromium.
+   - `profile_extractor.fetcher` (`PDLFetcher` or `FakeFetcher`):
+     * Calls `fetcher.fetch(url)` to retrieve structured profile data or fixture HTML.
      * Calls `fetcher.close()` in a `finally` block for deterministic browser teardown.
    - `profile_extractor.parser`:
      * Calls `parse_profile()` to parse top card, experience, education, skills, about, and metadata.
@@ -53,9 +53,7 @@ from bs4 import BeautifulSoup
 from profile_extractor.config import ExtractorConfig
 from profile_extractor.drift_report import write_drift_report
 from profile_extractor.fetcher import FakeFetcher, Fetcher
-from profile_extractor.fetcher.login import ensure_worker_logins, get_worker_auth_path
 from profile_extractor.fetcher.pdl_fetcher import ProviderRunStopped
-from profile_extractor.fetcher.playwright_fetcher import PlaywrightFetcher
 from profile_extractor.health import check_profile_health
 from profile_extractor.logging_setup import get_logger
 from profile_extractor.models import (
@@ -84,7 +82,6 @@ from profile_extractor.parser import (
     parse_skills_details,
 )
 from profile_extractor.reader import InputRow, read_profile_urls
-from profile_extractor.urls import sanitize_slug
 from profile_extractor.writer import (
     profile_filename_stem,
     write_profile_json,
@@ -682,12 +679,6 @@ def _process_candidate_batch(
             url = row.normalized or ""
             stem = filename_stems.get(row.row_number) or profile_filename_stem(slug, url)
             raw_html_file = resolved_raw_dir / f"{stem}.html"
-            fetcher_handles_dump = (
-                isinstance(fetcher, PlaywrightFetcher)
-                and fetcher.save_raw_html_dir is not None
-                and Path(fetcher.save_raw_html_dir).resolve() == resolved_raw_dir.resolve()
-                and sanitize_slug(slug, fallback_seed=url) == stem
-            )
 
             logger.info(
                 "%sRow %d: visiting candidate profile (%d of %d)...",
@@ -702,7 +693,7 @@ def _process_candidate_batch(
                 fetch_res = fetcher.fetch(url)
 
                 if fetch_res.status == Status.OK:
-                    if fetch_res.html and not fetcher_handles_dump:
+                    if fetch_res.html:
                         _save_raw_html_entry(raw_html_file, fetch_res.html)
 
                     doc = fetch_res.document or parse_profile(
@@ -835,10 +826,9 @@ def _process_candidate_batch(
                             if not detail_res.html:
                                 continue
 
-                            if not fetcher_handles_dump:
-                                _save_raw_html_entry(
-                                    raw_html_file, detail_res.html, subpage_url=detail_url
-                                )
+                            _save_raw_html_entry(
+                                raw_html_file, detail_res.html, subpage_url=detail_url
+                            )
 
                             # Preserve subpage raw text in doc.raw_text for recovery audit
                             sub_soup = BeautifulSoup(detail_res.html, "lxml")
@@ -1029,12 +1019,11 @@ def _process_candidate_batch(
                                 if not supplemental_res.html:
                                     continue
 
-                                if not fetcher_handles_dump:
-                                    _save_raw_html_entry(
-                                        raw_html_file,
-                                        supplemental_res.html,
-                                        subpage_url=detail_url,
-                                    )
+                                _save_raw_html_entry(
+                                    raw_html_file,
+                                    supplemental_res.html,
+                                    subpage_url=detail_url,
+                                )
 
                                 page_text, page_heading = _extract_supplemental_page_text(
                                     supplemental_res.html, section
@@ -1271,7 +1260,7 @@ def run_pipeline(
 
     Parameters:
         config: ExtractorConfig containing paths, timeouts, and delay bounds.
-        fetcher: Concrete Fetcher implementation (PlaywrightFetcher or FakeFetcher).
+        fetcher: Concrete Fetcher implementation (PDLFetcher or FakeFetcher).
         sleep_fn: Injected sleep function (time.sleep in prod, mock in tests).
 
     Returns:
@@ -1427,28 +1416,8 @@ def run_pipeline(
             )
             stop_event = threading.Event()
 
-            if isinstance(fetcher, PlaywrightFetcher):
-                auth_paths = [
-                    get_worker_auth_path(config.auth_state_path, i, actual_workers)
-                    for i in range(actual_workers)
-                ]
-                ensure_worker_logins(auth_paths)
-
             def _worker_task(w_idx: int, p_rows: list[InputRow]) -> WorkerResult:
-                if isinstance(fetcher, PlaywrightFetcher):
-                    w_auth = auth_paths[w_idx]
-                    w_fetcher: Fetcher = PlaywrightFetcher(
-                        auth_state_path=w_auth,
-                        headless=fetcher.headless,
-                        timeout_seconds=fetcher.timeout_ms / 1000.0,
-                        save_raw_html_dir=fetcher.save_raw_html_dir,
-                        max_scroll_steps=fetcher.max_scroll_steps,
-                        scroll_step_delay_ms=fetcher.scroll_step_delay_ms,
-                        about_wait_ms=fetcher.about_wait_ms,
-                        interactive_relogin=fetcher.interactive_relogin,
-                        block_images=fetcher.block_images,
-                    )
-                elif isinstance(fetcher, FakeFetcher):
+                if isinstance(fetcher, FakeFetcher):
                     w_fetcher = FakeFetcher(
                         outcomes=dict(fetcher.outcomes),
                         default_status=fetcher.default_status,
